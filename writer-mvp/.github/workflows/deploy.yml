@@ -1,0 +1,34 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          PORT="${{ secrets.SSH_PORT }}"
+          if [ -z "$PORT" ]; then
+            PORT=22
+          fi
+
+          ssh-keyscan -p "$PORT" -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy over SSH
+        run: |
+          PORT="${{ secrets.SSH_PORT }}"
+          if [ -z "$PORT" ]; then
+            PORT=22
+          fi
+
+          ssh -i ~/.ssh/id_ed25519 -p "$PORT" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" "bash /opt/writer-mvp/scripts/remote_deploy.sh"

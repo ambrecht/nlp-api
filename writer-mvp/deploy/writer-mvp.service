@@ -1,0 +1,27 @@
+[Unit]
+Description=writer-mvp FastAPI service
+After=network.target
+
+[Service]
+Type=simple
+User=writer
+Group=www-data
+WorkingDirectory=/opt/writer-mvp
+EnvironmentFile=/opt/writer-mvp/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/writer-mvp/.venv/bin/gunicorn app.main:app \
+  --workers 2 \
+  --worker-class uvicorn.workers.UvicornWorker \
+  --bind 127.0.0.1:8000 \
+  --access-logfile - \
+  --error-logfile -
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/writer-mvp
+
+[Install]
+WantedBy=multi-user.target
